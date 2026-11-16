@@ -3,7 +3,7 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png'
 const OPTIONAL = ['./mathjax-tex-svg.js']; // large; only needed for cards with TeX
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(ASSETS);
+    await c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))); // bypass the browser's HTTP cache
     for (const u of OPTIONAL) { try { await c.add(u); } catch (err) {} }
   }).then(() => self.skipWaiting()));
 });
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     const old = hit && isPage ? hit.clone() : null;
-    const net = fetch(e.request).then(async r => {
+    // the page is always revalidated with the server, so a new release is noticed on the next launch
+    const net = (isPage ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request)).then(async r => {
       if (!r || !r.ok) return r;
       const fresh = old ? r.clone() : null;
       await c.put(e.request, r.clone());

@@ -516,7 +516,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* Shown at the bottom of Settings. Bump on every release so the installed copy can be identified. */
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.0.3';
 const DAY = 86400000, MIN = 60000;
 let _lastId = 0;
 const uid = () => { let t = Date.now(); if (t <= _lastId) t = _lastId + 1; _lastId = t; return t; };
